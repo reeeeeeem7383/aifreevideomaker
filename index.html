@@ -1,78 +1,250 @@
+
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#100d18">
   <title>AI Free Video Maker</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
+
 <header class="top">
-  <a class="brand" href="#"><span class="logo">✦</span> AI Free Video Maker</a>
+  <a class="brand" href="#">
+    <span class="logo">✦</span>
+    AI Free Video Maker
+  </a>
+
   <select id="language" aria-label="Language">
-    <option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option>
+    <option value="ar">العربية</option>
+    <option value="en">English</option>
+    <option value="fr">Français</option>
   </select>
 </header>
+
 <main>
+
   <section class="hero">
-    <p class="eyebrow" data-i18n="eyebrow">استوديو صناعة القصص بالفيديو</p>
-    <h1 data-i18n="headline">حوّلي قصتك إلى مشاهد سينمائية</h1>
-    <p class="sub" data-i18n="sub">اكتبي القصة، قسّميها إلى مشاهد، جهّزي التعليق الصوتي والموسيقى، ثم صدّري مخطط مشروعك.</p>
+    <p class="eyebrow" data-i18n="eyebrow">
+      استوديو صناعة القصص بالفيديو
+    </p>
+
+    <h1 data-i18n="headline">
+      حوّلي قصتك إلى مشاهد سينمائية
+    </h1>
+
+    <p class="sub" data-i18n="sub">
+      اكتبي القصة، قسّميها إلى مشاهد، جهّزي التعليق الصوتي والموسيقى، ثم صدّري مشروعك.
+    </p>
   </section>
 
   <section class="panel">
-    <div class="section-title"><span>01</span><h2 data-i18n="storyTitle">قصتك</h2></div>
-    <label for="story" data-i18n="storyLabel">اكتبي القصة أو الصقي النص هنا</label>
-    <textarea id="story" rows="7" placeholder="في ليلة هادئة، وصلت فتاة إلى قرية يابانية مهجورة..."></textarea>
+
+    <div class="section-title">
+      <span>01</span>
+      <h2 data-i18n="storyTitle">قصتك</h2>
+    </div>
+
+    <label for="story" data-i18n="storyLabel">
+      اكتبي القصة أو الصقي النص هنا
+    </label>
+
+    <textarea
+      id="story"
+      rows="7"
+      placeholder="في ليلة هادئة، وصلت فتاة إلى قرية يابانية مهجورة..."
+    ></textarea>
+
     <div class="row controls">
-      <label class="field"><span data-i18n="genre">نوع القصة</span>
-        <select id="genre"><option value="horror" data-i18n="horror">رعب وغموض</option><option value="fantasy" data-i18n="fantasy">خيال</option><option value="adventure" data-i18n="adventure">مغامرة</option><option value="history" data-i18n="history">تاريخية</option><option value="romance" data-i18n="romance">رومانسية</option></select>
+
+      <label class="field">
+        <span data-i18n="genre">نوع القصة</span>
+
+        <select id="genre">
+          <option value="horror" data-i18n="horror">رعب وغموض</option>
+          <option value="fantasy" data-i18n="fantasy">خيال</option>
+          <option value="adventure" data-i18n="adventure">مغامرة</option>
+          <option value="history" data-i18n="history">تاريخية</option>
+          <option value="romance" data-i18n="romance">رومانسية</option>
+        </select>
       </label>
-      <label class="field"><span data-i18n="duration">مدة كل مشهد</span>
-        <select id="duration"><option>10</option><option selected>15</option><option>20</option><option>30</option></select>
+
+      <label class="field">
+        <span data-i18n="duration">مدة كل مشهد</span>
+
+        <select id="duration">
+          <option>10</option>
+          <option selected>15</option>
+          <option>20</option>
+          <option>30</option>
+        </select>
       </label>
-      <label class="field"><span data-i18n="languageVoice">لغة التعليق</span>
-        <select id="voiceLang"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option></select>
+
+      <label class="field">
+        <span data-i18n="languageVoice">لغة التعليق</span>
+
+        <select id="voiceLang">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+        </select>
       </label>
+
     </div>
-    <button id="makeScenes" class="primary" data-i18n="makeScenes">إنشاء المشاهد من القصة</button>
-    <p class="hint" data-i18n="splitHint">سيتم تقسيم النص محليًا إلى مشاهد مقترحة. لا يتم إرسال قصتك إلى أي خادم.</p>
-    <div class="notice safety"><strong data-i18n="safetyTitle">ميثاق المحتوى النظيف</strong><p data-i18n="safetyText">هذا الموقع مخصص للرعب والغموض والتاريخ والمغامرات والخيال والقصص العائلية. يُمنع المحتوى الإباحي والاستغلال الجنسي والإساءة أو استغلال الأطفال.</p></div>
+
+    <button
+      id="makeScenes"
+      type="button"
+      class="primary"
+      data-i18n="makeScenes"
+    >
+      إنشاء المشاهد من القصة
+    </button>
+
+    <p class="hint" data-i18n="splitHint">
+      سيتم تقسيم النص محليًا إلى مشاهد مقترحة. لا يتم إرسال قصتك إلى أي خادم.
+    </p>
+
+    <div class="notice safety">
+      <strong data-i18n="safetyTitle">
+        ميثاق المحتوى النظيف
+      </strong>
+
+      <p data-i18n="safetyText">
+        هذا الموقع مخصص للرعب والغموض والتاريخ والمغامرات والخيال والقصص العائلية. يُمنع المحتوى الإباحي والاستغلال الجنسي والإساءة أو استغلال الأطفال.
+      </p>
+    </div>
+
   </section>
 
   <section class="panel">
-    <div class="section-title"><span>02</span><h2 data-i18n="scenesTitle">المشاهد السينمائية</h2></div>
-    <div id="scenes" class="scenes empty" data-i18n="emptyScenes">ستظهر مشاهد قصتك هنا بعد الضغط على «إنشاء المشاهد».</div>
+
+    <div class="section-title">
+      <span>02</span>
+      <h2 data-i18n="scenesTitle">المشاهد السينمائية</h2>
+    </div>
+
+    <div
+      id="scenes"
+      class="scenes empty"
+      data-i18n="emptyScenes"
+    >
+      ستظهر مشاهد قصتك هنا بعد الضغط على «إنشاء المشاهد».
+    </div>
+
   </section>
 
   <section class="panel">
-    <div class="section-title"><span>03</span><h2 data-i18n="audioTitle">الصوت والموسيقى</h2></div>
+
+    <div class="section-title">
+      <span>03</span>
+      <h2 data-i18n="audioTitle">الصوت والموسيقى</h2>
+    </div>
+
     <div class="row audio-grid">
+
       <div>
-        <label for="voiceSelect" data-i18n="voiceLabel">الصوت المتاح على جهازك</label>
-        <select id="voiceSelect"><option data-i18n="systemVoice">صوت النظام الافتراضي</option></select>
-        <button id="speak" class="secondary" data-i18n="listen">استمع إلى معاينة صوتية</button>
-        <p class="hint" data-i18n="voiceHint">الأصوات تعتمد على المتصفح والجهاز. قد لا يتوفر صوت عربي نسائي على كل الأجهزة.</p>
+        <label for="voiceSelect" data-i18n="voiceLabel">
+          الصوت المتاح على جهازك
+        </label>
+
+        <select id="voiceSelect">
+          <option data-i18n="systemVoice">
+            صوت النظام الافتراضي
+          </option>
+        </select>
+
+        <button
+          id="speak"
+          type="button"
+          class="secondary"
+          data-i18n="listen"
+        >
+          استمع إلى معاينة صوتية
+        </button>
+
+        <p class="hint" data-i18n="voiceHint">
+          الأصوات تعتمد على المتصفح والجهاز. قد لا يتوفر صوت عربي نسائي على كل الأجهزة.
+        </p>
       </div>
+
       <div>
-        <label for="music" data-i18n="musicLabel">أضيفي ملف موسيقى أو مؤثرات صوتية</label>
-        <input id="music" type="file" accept="audio/*">
-        <audio id="musicPreview" controls hidden></audio>
-        <p class="hint" data-i18n="musicHint">اختاري ملفًا تملكين حق استخدامه.</p>
+        <label for="music" data-i18n="musicLabel">
+          أضيفي ملف موسيقى أو مؤثرات صوتية
+        </label>
+
+        <input
+          id="music"
+          type="file"
+          accept="audio/*"
+        >
+
+        <audio
+          id="musicPreview"
+          controls
+          hidden
+        ></audio>
+
+        <p class="hint" data-i18n="musicHint">
+          اختاري ملفًا تملكين حق استخدامه.
+        </p>
       </div>
+
     </div>
+
   </section>
 
   <section class="panel">
-    <div class="section-title"><span>04</span><h2 data-i18n="exportTitle">حفظ المشروع</h2></div>
-    <div class="export-row">
-      <button id="download" class="primary" data-i18n="downloadProject">تحميل ملف المشروع</button>
-      <button id="copyPrompts" class="secondary" data-i18n="copyPrompts">نسخ أوصاف المشاهد</button>
+
+    <div class="section-title">
+      <span>04</span>
+      <h2 data-i18n="exportTitle">حفظ المشروع</h2>
     </div>
+
+    <div class="export-row">
+
+      <button
+        id="download"
+        type="button"
+        class="primary"
+        data-i18n="downloadProject"
+      >
+        تحميل ملف المشروع
+      </button>
+
+      <button
+        id="copyPrompts"
+        type="button"
+        class="secondary"
+        data-i18n="copyPrompts"
+      >
+        نسخ أوصاف المشاهد
+      </button>
+
+    </div>
+
     <p id="status" class="hint" role="status"></p>
-    <div class="notice"><strong data-i18n="important">ملاحظة مهمة:</strong> <span data-i18n="limitation">هذه نسخة أولية مجانية: تنشئ تقسيم المشاهد وأوصافها وتتيح معاينة صوت المتصفح. توليد فيديوهات AI فعلية وتصدير MP4 يحتاجان ربط خدمة فيديو/صوت خارجية؛ لا توجد خدمة موثوقة تضمن ذلك مجانًا وبلا حدود.</span></div>
+
+    <div class="notice">
+      <strong data-i18n="important">ملاحظة مهمة:</strong>
+
+      <span data-i18n="limitation">
+        هذه نسخة أولية مجانية: تنشئ تقسيم المشاهد وأوصافها وتتيح معاينة صوت المتصفح. توليد فيديوهات AI فعلية وتصدير MP4 يحتاجان ربط خدمة فيديو وصوت خارجية.
+      </span>
+    </div>
+
   </section>
+
 </main>
-<footer>AI Free Video Maker · <span data-i18n="footer">نسخة تجريبية مجانية</span></footer>
-<script src="app.js"></script>
-</body></html>
+
+<footer>
+  AI Free Video Maker ·
+  <span data-i18n="footer">نسخة تجريبية مجانية</span>
+</footer>
+
+<script src="app.js" defer></script>
+
+</body>
+</html>
