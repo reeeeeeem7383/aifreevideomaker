@@ -1,433 +1,613 @@
+"use strict";
 
-const $ = id => document.getElementById(id);
+/* =========================================
+   AI FREE VIDEO MAKER
+   Main JavaScript file
+========================================= */
 
-let scenes = [];
-let lang = "ar";
-let musicURL = null;
-
-const dict = {
+const translations = {
   ar: {
-    eyebrow: "استوديو صناعة القصص بالفيديو",
-    headline: "حوّلي قصتك إلى مشاهد سينمائية",
-    sub: "اكتبي القصة وحوّليها إلى مشاهد سينمائية.",
-    storyTitle: "قصتك",
-    storyLabel: "اكتبي القصة أو الصقي النص هنا",
-    genre: "نوع القصة",
-    horror: "رعب وغموض",
-    fantasy: "خيال",
-    adventure: "مغامرة",
-    history: "تاريخية",
-    romance: "رومانسية",
-    duration: "مدة كل مشهد",
-    languageVoice: "لغة التعليق",
-    makeScenes: "إنشاء المشاهد من القصة",
-    splitHint: "سيتم تقسيم النص محليًا إلى مشاهد مقترحة.",
-    safetyTitle: "ميثاق المحتوى النظيف",
-    safetyText: "هذا الموقع مخصص للرعب والغموض والتاريخ والمغامرات والخيال والقصص العائلية. يُمنع المحتوى الإباحي والاستغلال الجنسي والإساءة أو استغلال الأطفال.",
-    scenesTitle: "المشاهد السينمائية",
-    emptyScenes: "ستظهر مشاهد قصتك هنا بعد الضغط على إنشاء المشاهد.",
-    audioTitle: "الصوت والموسيقى",
-    voiceLabel: "الصوت المتاح على جهازك",
-    systemVoice: "صوت النظام الافتراضي",
-    listen: "استمع إلى معاينة صوتية",
-    voiceHint: "الأصوات تعتمد على المتصفح والجهاز. قد لا يتوفر صوت عربي نسائي على كل الأجهزة.",
-    musicLabel: "أضيفي ملف موسيقى أو مؤثرات صوتية",
-    musicHint: "اختاري ملفًا تملكين حق استخدامه.",
-    exportTitle: "حفظ المشروع",
-    downloadProject: "تحميل ملف المشروع",
-    copyPrompts: "نسخ أوصاف المشاهد",
-    important: "ملاحظة مهمة:",
-    limitation: "هذه نسخة أولية مجانية. توليد فيديوهات AI فعلية وتصدير MP4 يحتاجان ربط خدمة خارجية.",
-    footer: "نسخة تجريبية مجانية",
-    emptyStory: "اكتبي قصتك أولًا.",
-    created: "تم إنشاء المشاهد بنجاح!",
+    title: "صانع الفيديو بالذكاء الاصطناعي",
+    storyPlaceholder: "اكتبي قصتك هنا...",
+    makeScenes: "إنشاء المشاهد",
+    speak: "تشغيل التعليق الصوتي",
+    download: "تحميل المشروع",
+    copy: "نسخ أوصاف المشاهد",
+    ready: "الموقع جاهز. اكتبي قصتك وابدئي!",
+    empty: "يرجى كتابة قصة أولاً.",
+    noScenes: "أنشئي المشاهد أولاً.",
     copied: "تم نسخ أوصاف المشاهد.",
-    downloaded: "تم تحميل ملف المشروع.",
-    noScenes: "أنشئي المشاهد أولًا.",
-    noSpeech: "المتصفح لا يدعم القراءة الصوتية.",
+    copyError: "تعذر النسخ. حاولي مرة أخرى.",
+    speaking: "يتم تشغيل التعليق الصوتي...",
+    noVoice: "ميزة الصوت غير متاحة في هذا المتصفح.",
+    finished: "انتهى التعليق الصوتي.",
+    musicReady: "تم تحميل الموسيقى. يمكنك الاستماع إليها.",
+    musicError: "تعذر تشغيل ملف الموسيقى.",
+    downloaded: "تم تحميل ملف المشروع بصيغة JSON.",
     scene: "المشهد",
     prompt: "وصف المشهد",
-    narration: "التعليق الصوتي"
+    duration: "المدة المقترحة",
+    seconds: "ثانية",
+    safety: "لا يمكن إنشاء هذا المحتوى. يرجى اختيار قصة مناسبة ونظيفة.",
+    error: "حدث خطأ. أعيدي تحميل الصفحة وحاولي مجدداً."
   },
 
   en: {
-    eyebrow: "AI Story Video Studio",
-    headline: "Turn your story into cinematic scenes",
-    sub: "Write your story and transform it into cinematic scenes.",
-    storyTitle: "Your Story",
-    storyLabel: "Write or paste your story here",
-    genre: "Story genre",
-    horror: "Horror and Mystery",
-    fantasy: "Fantasy",
-    adventure: "Adventure",
-    history: "Historical",
-    romance: "Romance",
-    duration: "Duration per scene",
-    languageVoice: "Narration language",
+    title: "AI Video Maker",
+    storyPlaceholder: "Write your story here...",
     makeScenes: "Create Scenes",
-    splitHint: "Your story will be divided locally into suggested scenes.",
-    safetyTitle: "Safe Content Policy",
-    safetyText: "This website is for horror, mystery, history, adventure, fantasy and family stories. Explicit sexual content and exploitation or abuse are prohibited.",
-    scenesTitle: "Cinematic Scenes",
-    emptyScenes: "Your scenes will appear here.",
-    audioTitle: "Voice and Music",
-    voiceLabel: "Available device voices",
-    systemVoice: "Default system voice",
-    listen: "Listen to narration",
-    voiceHint: "Voices depend on your browser and device.",
-    musicLabel: "Add music or sound effects",
-    musicHint: "Choose audio you have permission to use.",
-    exportTitle: "Save Project",
-    downloadProject: "Download Project",
-    copyPrompts: "Copy Scene Prompts",
-    important: "Important:",
-    limitation: "This is a free prototype. Real AI video generation and MP4 export require an external service.",
-    footer: "Free Demo Version",
-    emptyStory: "Please write your story first.",
-    created: "Scenes created successfully!",
-    copied: "Scene descriptions copied.",
-    downloaded: "Project downloaded.",
+    speak: "Play Narration",
+    download: "Download Project",
+    copy: "Copy Scene Prompts",
+    ready: "Ready! Write your story to begin.",
+    empty: "Please write a story first.",
     noScenes: "Create scenes first.",
-    noSpeech: "Your browser does not support speech synthesis.",
+    copied: "Scene prompts copied.",
+    copyError: "Unable to copy. Please try again.",
+    speaking: "Playing narration...",
+    noVoice: "Speech is not supported by this browser.",
+    finished: "Narration finished.",
+    musicReady: "Music loaded successfully.",
+    musicError: "Unable to play the music file.",
+    downloaded: "Project downloaded as a JSON file.",
     scene: "Scene",
     prompt: "Scene description",
-    narration: "Narration"
+    duration: "Suggested duration",
+    seconds: "seconds",
+    safety: "This content cannot be processed. Please choose appropriate content.",
+    error: "An error occurred. Reload the page and try again."
   },
 
   fr: {
-    eyebrow: "Studio vidéo IA",
-    headline: "Transformez votre histoire en scènes cinématographiques",
-    sub: "Écrivez votre histoire et transformez-la en scènes.",
-    storyTitle: "Votre histoire",
-    storyLabel: "Écrivez ou collez votre histoire ici",
-    genre: "Genre",
-    horror: "Horreur et mystère",
-    fantasy: "Fantastique",
-    adventure: "Aventure",
-    history: "Historique",
-    romance: "Romance",
-    duration: "Durée par scène",
-    languageVoice: "Langue de narration",
+    title: "Créateur vidéo IA",
+    storyPlaceholder: "Écrivez votre histoire ici...",
     makeScenes: "Créer les scènes",
-    splitHint: "Votre texte sera divisé localement en scènes.",
-    safetyTitle: "Politique de contenu sûr",
-    safetyText: "Ce site est destiné aux histoires d'horreur, de mystère, historiques, d'aventure, fantastiques et familiales. Les contenus sexuels explicites et l'exploitation sont interdits.",
-    scenesTitle: "Scènes cinématographiques",
-    emptyScenes: "Vos scènes apparaîtront ici.",
-    audioTitle: "Voix et musique",
-    voiceLabel: "Voix disponibles sur votre appareil",
-    systemVoice: "Voix système par défaut",
-    listen: "Écouter un aperçu",
-    voiceHint: "Les voix dépendent de votre navigateur et appareil.",
-    musicLabel: "Ajouter une musique ou des effets sonores",
-    musicHint: "Choisissez un fichier que vous avez le droit d'utiliser.",
-    exportTitle: "Enregistrer le projet",
-    downloadProject: "Télécharger le projet",
-    copyPrompts: "Copier les descriptions",
-    important: "Important :",
-    limitation: "Cette version est une démonstration gratuite. La génération vidéo IA réelle nécessite un service externe.",
-    footer: "Version de démonstration gratuite",
-    emptyStory: "Écrivez d'abord votre histoire.",
-    created: "Scènes créées avec succès !",
-    copied: "Descriptions copiées.",
-    downloaded: "Projet téléchargé.",
+    speak: "Lire la narration",
+    download: "Télécharger le projet",
+    copy: "Copier les descriptions",
+    ready: "Prêt ! Écrivez votre histoire.",
+    empty: "Veuillez d'abord écrire une histoire.",
     noScenes: "Créez d'abord les scènes.",
-    noSpeech: "Votre navigateur ne prend pas en charge la synthèse vocale.",
+    copied: "Descriptions copiées.",
+    copyError: "Impossible de copier.",
+    speaking: "Lecture de la narration...",
+    noVoice: "La synthèse vocale n'est pas disponible.",
+    finished: "Narration terminée.",
+    musicReady: "Musique chargée avec succès.",
+    musicError: "Impossible de lire la musique.",
+    downloaded: "Projet téléchargé au format JSON.",
     scene: "Scène",
-    prompt: "Description",
-    narration: "Narration"
+    prompt: "Description de la scène",
+    duration: "Durée suggérée",
+    seconds: "secondes",
+    safety: "Ce contenu ne peut pas être traité. Veuillez choisir un contenu approprié.",
+    error: "Une erreur est survenue. Rechargez la page."
   }
 };
 
-function t(key) {
-  return dict[lang][key] || key;
+let currentLanguage = "ar";
+let generatedScenes = [];
+let currentMusicUrl = null;
+let availableVoices = [];
+
+/* =========================================
+   ELEMENTS
+========================================= */
+
+function getElement(id) {
+  return document.getElementById(id);
 }
 
-function setLanguage(value) {
-  lang = value;
+function setStatus(message) {
+  const status = getElement("status");
+  if (status) status.textContent = message;
+}
 
-  document.documentElement.lang = value;
-  document.documentElement.dir = value === "ar" ? "rtl" : "ltr";
+/* =========================================
+   LANGUAGE
+========================================= */
+
+function translate(key) {
+  return translations[currentLanguage][key] ||
+         translations.ar[key] ||
+         key;
+}
+
+function setLanguage(language) {
+  if (!translations[language]) return;
+
+  currentLanguage = language;
+
+  document.documentElement.lang = language;
+  document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
 
   document.querySelectorAll("[data-i18n]").forEach(element => {
-    const key = element.dataset.i18n;
-
-    if (dict[value][key]) {
-      element.textContent = dict[value][key];
+    const key = element.getAttribute("data-i18n");
+    if (translations[language][key]) {
+      element.textContent = translations[language][key];
     }
   });
 
-  $("story").placeholder = value === "ar"
-    ? "في ليلة هادئة، وصلت فتاة إلى قرية يابانية مهجورة..."
-    : value === "en"
-      ? "On a quiet night, a girl arrived at an abandoned village..."
-      : "Une nuit calme, une fille arriva dans un village abandonné...";
+  const story = getElement("story");
+
+  if (story) {
+    story.placeholder = translate("storyPlaceholder");
+  }
+
+  const title = document.querySelector("title");
+
+  if (title) {
+    title.textContent = translate("title");
+  }
 
   renderScenes();
 }
 
-function splitText(text, duration) {
-  const sentences = text
-    .replace(/\n+/g, " ")
-    .split(/(?<=[.!?؟。])\s+/)
-    .map(s => s.trim())
-    .filter(Boolean);
+/* =========================================
+   STORY PROCESSING
+========================================= */
 
-  const result = [];
-  const sentencesPerScene = Math.max(1, Math.floor(Number(duration) / 5));
-
-  for (let i = 0; i < sentences.length; i += sentencesPerScene) {
-    result.push(sentences.slice(i, i + sentencesPerScene).join(" "));
-  }
-
-  return result;
+function splitText(text) {
+  return text
+    .replace(/\r/g, "\n")
+    .split(/[.!?؟。\n]+/)
+    .map(sentence => sentence.trim())
+    .filter(sentence => sentence.length > 0);
 }
 
-function promptFor(text, genre) {
-  const styles = {
-    horror: "cinematic horror atmosphere, mysterious shadows, suspense, dramatic lighting",
-    fantasy: "cinematic fantasy world, magical atmosphere, beautiful environments",
-    adventure: "cinematic adventure, dramatic landscape, dynamic composition",
-    history: "historically inspired cinematic scene, realistic costumes and architecture",
-    romance: "cinematic romantic atmosphere, emotional expressions, soft lighting"
+function getGenreDescription(genre) {
+  const descriptions = {
+    horror: "Dark cinematic horror atmosphere, suspenseful lighting, mysterious shadows and realistic environments.",
+    mystery: "Cinematic mystery atmosphere, hidden clues, dramatic lighting and suspenseful environments.",
+    fantasy: "Magical fantasy world, beautiful cinematic landscapes, mysterious creatures and magical lighting.",
+    adventure: "Epic cinematic adventure, exploration, dramatic landscapes and exciting atmosphere.",
+    history: "Historically inspired cinematic environment, realistic architecture, period clothing and authentic details.",
+    romance: "Emotional cinematic atmosphere, beautiful lighting, expressive characters and romantic scenery."
   };
 
-  return `${styles[genre] || styles.adventure}. ${text}. High quality cinematic composition, detailed environment, 16:9 aspect ratio.`;
+  return descriptions[genre] || descriptions.mystery;
 }
+
+function promptFor(sentence, genre) {
+  const visualStyle = getGenreDescription(genre);
+
+  return (
+    visualStyle +
+    " Create a cinematic video scene based on this story: " +
+    sentence +
+    ". High-quality visuals, detailed environment, cinematic camera movement, coherent characters, 16:9 composition."
+  );
+}
+
+/* =========================================
+   BASIC CONTENT CHECK
+========================================= */
 
 function containsDisallowedContent(text) {
-  const patterns = [
-    /pornograph/i,
-    /child\s*(sexual|exploitation)/i,
-    /sexual\s*exploitation/i,
-    /استغلال\s*جنسي/,
-    /إباحية/,
-    /اعتداء\s*جنسي/
+  const blockedTerms = [
+    "child pornography",
+    "sexual exploitation of children",
+    "استغلال جنسي للأطفال",
+    "إباحية الأطفال"
   ];
 
-  return patterns.some(pattern => pattern.test(text));
+  const normalized = text.toLowerCase();
+
+  return blockedTerms.some(term => normalized.includes(term));
 }
 
+/* =========================================
+   CREATE SCENES
+========================================= */
+
 function createScenes() {
-  const story = $("story").value.trim();
+  const storyElement = getElement("story");
+  const genreElement = getElement("genre");
+  const durationElement = getElement("duration");
+
+  if (!storyElement) return;
+
+  const story = storyElement.value.trim();
 
   if (!story) {
-    $("status").textContent = t("emptyStory");
+    setStatus(translate("empty"));
     return;
   }
 
   if (containsDisallowedContent(story)) {
-    $("status").textContent = "هذا المحتوى غير مسموح به.";
+    setStatus(translate("safety"));
     return;
   }
 
-  const pieces = splitText(story, $("duration").value);
+  const sentences = splitText(story);
 
-  scenes = pieces.map((piece, index) => ({
-    number: index + 1,
-    text: piece,
-    prompt: promptFor(piece, $("genre").value)
-  }));
+  if (sentences.length === 0) {
+    setStatus(translate("empty"));
+    return;
+  }
+
+  const genre = genreElement ? genreElement.value : "mystery";
+  const totalDuration = durationElement
+    ? Math.max(15, Number(durationElement.value) || 60)
+    : 60;
+
+  const sceneCount = Math.min(
+    sentences.length,
+    Math.max(1, Math.ceil(totalDuration / 15))
+  );
+
+  const sentencesPerScene = Math.ceil(sentences.length / sceneCount);
+  const sceneDuration = Math.max(5, Math.round(totalDuration / sceneCount));
+
+  generatedScenes = [];
+
+  for (let i = 0; i < sentences.length; i += sentencesPerScene) {
+    const sceneText = sentences
+      .slice(i, i + sentencesPerScene)
+      .join(". ");
+
+    generatedScenes.push({
+      number: generatedScenes.length + 1,
+      text: sceneText,
+      prompt: promptFor(sceneText, genre),
+      duration: sceneDuration
+    });
+  }
 
   renderScenes();
-  $("status").textContent = t("created");
+
+  setStatus(
+    currentLanguage === "ar"
+      ? "تم إنشاء " + generatedScenes.length + " مشاهد بنجاح!"
+      : currentLanguage === "fr"
+        ? generatedScenes.length + " scènes créées avec succès !"
+        : generatedScenes.length + " scenes created successfully!"
+  );
 }
+
+/* =========================================
+   HTML SAFETY
+========================================= */
 
 function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[character]);
+  return String(value).replace(/[&<>"']/g, character => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    };
+
+    return entities[character];
+  });
 }
 
-function renderScenes() {
-  const container = $("scenes");
+/* =========================================
+   DISPLAY SCENES
+========================================= */
 
-  if (!scenes.length) {
-    container.classList.add("empty");
-    container.textContent = t("emptyScenes");
+function renderScenes() {
+  const container = getElement("scenes");
+
+  if (!container) return;
+
+  if (generatedScenes.length === 0) {
+    container.innerHTML = "";
     return;
   }
 
-  container.classList.remove("empty");
-
-  container.innerHTML = scenes.map(scene => `
+  container.innerHTML = generatedScenes.map(scene => `
     <article class="scene-card">
-      <h3>${t("scene")} ${scene.number}</h3>
+      <h3>${escapeHtml(translate("scene"))} ${scene.number}</h3>
+
       <p>${escapeHtml(scene.text)}</p>
-      <strong>${t("prompt")}</strong>
-      <p>${escapeHtml(scene.prompt)}</p>
+
+      <h4>${escapeHtml(translate("prompt"))}</h4>
+
+      <p class="scene-prompt">
+        ${escapeHtml(scene.prompt)}
+      </p>
+
+      <small>
+        ${escapeHtml(translate("duration"))}:
+        ${scene.duration}
+        ${escapeHtml(translate("seconds"))}
+      </small>
     </article>
   `).join("");
 }
 
-function getNarration() {
-  if (scenes.length) {
-    return scenes.map(scene => scene.text).join(" ");
-  }
-
-  return $("story").value.trim();
-}
+/* =========================================
+   VOICE SELECTION
+========================================= */
 
 function loadVoices() {
-  if (!("speechSynthesis" in window)) return;
+  const select = getElement("voiceSelect");
 
-  const select = $("voiceSelect");
-
-  function update() {
-    const voices = speechSynthesis.getVoices();
-    const previous = select.value;
-
-    select.innerHTML = "";
-
-    const defaultOption = document.createElement("option");
-    defaultOption.value = "";
-    defaultOption.textContent = t("systemVoice");
-    select.appendChild(defaultOption);
-
-    voices.forEach((voice, index) => {
-      const option = document.createElement("option");
-      option.value = String(index);
-      option.textContent = `${voice.name} (${voice.lang})`;
-      select.appendChild(option);
-    });
-
-    if (previous) select.value = previous;
-  }
-
-  update();
-  speechSynthesis.onvoiceschanged = update;
-}
-
-function speak() {
-  const text = getNarration();
-
-  if (!text) {
-    $("status").textContent = t("emptyStory");
-    return;
-  }
+  if (!select) return;
 
   if (!("speechSynthesis" in window)) {
-    $("status").textContent = t("noSpeech");
+    select.innerHTML = "";
     return;
   }
 
-  speechSynthesis.cancel();
+  availableVoices = window.speechSynthesis.getVoices();
 
-  const utterance = new SpeechSynthesisUtterance(text);
-  const voices = speechSynthesis.getVoices();
-  const selectedIndex = $("voiceSelect").value;
-  const voiceLanguage = $("voiceLang").value;
+  select.innerHTML = "";
 
-  utterance.lang = voiceLanguage === "ar"
-    ? "ar-SA"
-    : voiceLanguage === "fr"
-      ? "fr-FR"
-      : "en-US";
+  const defaultOption = document.createElement("option");
+  defaultOption.value = "";
+  defaultOption.textContent =
+    currentLanguage === "ar"
+      ? "الصوت الافتراضي"
+      : currentLanguage === "fr"
+        ? "Voix par défaut"
+        : "Default voice";
 
-  if (selectedIndex !== "") {
-    utterance.voice = voices[Number(selectedIndex)];
-  } else {
-    const matchingVoice = voices.find(voice =>
-      voice.lang.toLowerCase().startsWith(voiceLanguage)
-    );
+  select.appendChild(defaultOption);
 
-    if (matchingVoice) utterance.voice = matchingVoice;
-  }
+  availableVoices.forEach((voice, index) => {
+    const option = document.createElement("option");
 
-  speechSynthesis.speak(utterance);
+    option.value = String(index);
+    option.textContent = voice.name + " (" + voice.lang + ")";
+
+    select.appendChild(option);
+  });
 }
 
+function getNarration() {
+  return generatedScenes
+    .map(scene => scene.text)
+    .join(". ");
+}
+
+/* =========================================
+   TEXT TO SPEECH
+========================================= */
+
+function speak() {
+  if (!("speechSynthesis" in window)) {
+    setStatus(translate("noVoice"));
+    return;
+  }
+
+  const narration = getNarration();
+
+  if (!narration) {
+    setStatus(translate("noScenes"));
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(narration);
+
+  const languageElement = getElement("voiceLang");
+
+  const language = languageElement
+    ? languageElement.value
+    : currentLanguage;
+
+  const languageCodes = {
+    ar: "ar",
+    en: "en",
+    fr: "fr"
+  };
+
+  utterance.lang = languageCodes[language] || "ar";
+
+  const voiceSelect = getElement("voiceSelect");
+
+  if (voiceSelect && voiceSelect.value !== "") {
+    const selectedVoice = availableVoices[
+      Number(voiceSelect.value)
+    ];
+
+    if (selectedVoice) {
+      utterance.voice = selectedVoice;
+    }
+  } else {
+    const matchingVoice = availableVoices.find(voice =>
+      voice.lang.toLowerCase().startsWith(utterance.lang)
+    );
+
+    if (matchingVoice) {
+      utterance.voice = matchingVoice;
+    }
+  }
+
+  utterance.onstart = () => {
+    setStatus(translate("speaking"));
+  };
+
+  utterance.onend = () => {
+    setStatus(translate("finished"));
+  };
+
+  utterance.onerror = () => {
+    setStatus(translate("error"));
+  };
+
+  window.speechSynthesis.speak(utterance);
+}
+
+/* =========================================
+   MUSIC
+========================================= */
+
 function handleMusic() {
-  const file = $("music").files[0];
+  const musicInput = getElement("music");
+  const preview = getElement("musicPreview");
+
+  if (!musicInput || !preview) return;
+
+  const file = musicInput.files && musicInput.files[0];
 
   if (!file) return;
 
-  if (musicURL) URL.revokeObjectURL(musicURL);
+  if (!file.type.startsWith("audio/")) {
+    setStatus(translate("musicError"));
+    return;
+  }
 
-  musicURL = URL.createObjectURL(file);
+  if (currentMusicUrl) {
+    URL.revokeObjectURL(currentMusicUrl);
+  }
 
-  $("musicPreview").src = musicURL;
-  $("musicPreview").hidden = false;
+  currentMusicUrl = URL.createObjectURL(file);
+
+  preview.src = currentMusicUrl;
+  preview.load();
+
+  setStatus(translate("musicReady"));
 }
 
+/* =========================================
+   DOWNLOAD PROJECT
+========================================= */
+
 function downloadProject() {
-  if (!scenes.length) {
-    $("status").textContent = t("noScenes");
+  if (generatedScenes.length === 0) {
+    setStatus(translate("noScenes"));
     return;
   }
 
   const project = {
-    title: "AI Free Video Maker",
-    genre: $("genre").value,
-    duration: Number($("duration").value),
-    narrationLanguage: $("voiceLang").value,
-    scenes: scenes,
-    createdAt: new Date().toISOString()
+    title: "AI Free Video Maker Project",
+    language: currentLanguage,
+    createdAt: new Date().toISOString(),
+    scenes: generatedScenes
   };
 
   const blob = new Blob(
     [JSON.stringify(project, null, 2)],
-    { type: "application/json" }
+    { type: "application/json;charset=utf-8" }
   );
 
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
 
   link.href = url;
-  link.download = "my-video-project.json";
+  link.download = "ai-video-project.json";
+
+  document.body.appendChild(link);
   link.click();
+  link.remove();
 
   URL.revokeObjectURL(url);
 
-  $("status").textContent = t("downloaded");
+  setStatus(translate("downloaded"));
 }
 
+/* =========================================
+   COPY PROMPTS
+========================================= */
+
 async function copyPrompts() {
-  if (!scenes.length) {
-    $("status").textContent = t("noScenes");
+  if (generatedScenes.length === 0) {
+    setStatus(translate("noScenes"));
     return;
   }
 
-  const text = scenes.map(scene =>
-    `${t("scene")} ${scene.number}\n${scene.prompt}`
-  ).join("\n\n");
+  const textToCopy = generatedScenes
+    .map(scene =>
+      "Scene " + scene.number + "\n" + scene.prompt
+    )
+    .join("\n\n");
 
   try {
-    await navigator.clipboard.writeText(text);
-    $("status").textContent = t("copied");
-  } catch {
-    const area = document.createElement("textarea");
-    area.value = text;
-    document.body.appendChild(area);
-    area.select();
-    document.execCommand("copy");
-    area.remove();
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(textToCopy);
+    } else {
+      const textarea = document.createElement("textarea");
 
-    $("status").textContent = t("copied");
+      textarea.value = textToCopy;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      const successful = document.execCommand("copy");
+
+      textarea.remove();
+
+      if (!successful) throw new Error("Copy failed");
+    }
+
+    setStatus(translate("copied"));
+  } catch (error) {
+    setStatus(translate("copyError"));
   }
 }
 
-// Buttons and controls
+/* =========================================
+   SAFE EVENT LISTENERS
+========================================= */
 
-$("language").addEventListener("change", event => {
-  setLanguage(event.target.value);
+function addClickListener(id, callback) {
+  const element = getElement(id);
+
+  if (element) {
+    element.addEventListener("click", event => {
+      event.preventDefault();
+
+      try {
+        callback();
+      } catch (error) {
+        console.error(error);
+        setStatus(translate("error"));
+      }
+    });
+  }
+}
+
+function initializeApp() {
+  const languageSelect = getElement("language");
+
+  if (languageSelect) {
+    languageSelect.addEventListener("change", () => {
+      setLanguage(languageSelect.value);
+    });
+
+    setLanguage(languageSelect.value || "ar");
+  } else {
+    setLanguage("ar");
+  }
+
+  addClickListener("makeScenes", createScenes);
+  addClickListener("speak", speak);
+  addClickListener("download", downloadProject);
+  addClickListener("copyPrompts", copyPrompts);
+
+  const musicInput = getElement("music");
+
+  if (musicInput) {
+    musicInput.addEventListener("change", handleMusic);
+  }
+
+  if ("speechSynthesis" in window) {
+    loadVoices();
+
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
+  setStatus(translate("ready"));
+}
+
+/* =========================================
+   START
+========================================= */
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initializeApp);
+} else {
+  initializeApp();
+}
+
+/* Report unexpected JavaScript errors */
+window.addEventListener("error", () => {
+  setStatus(translate("error"));
 });
-
-$("makeScenes").addEventListener("click", createScenes);
-
-$("speak").addEventListener("click", speak);
-
-$("music").addEventListener("change", handleMusic);
-
-$("download").addEventListener("click", downloadProject);
-
-$("copyPrompts").addEventListener("click", copyPrompts);
-
-// Initial setup
-
-setLanguage("ar");
-loadVoices();
